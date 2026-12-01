@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Battle V1</title>
+<style>
+:root{--navy:#18345d;--blue:#2878e8;--green:#13a36f;--purple:#8050d5;--gold:#f2a900;--ink:#17345e;--line:#c8dcfa}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(120deg,#fff4c7 0%,#dce7ff 48%,#ffe0ed 100%);min-height:100vh}
+.wrap{max-width:1500px;margin:auto;padding:24px 3vw 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.eyebrow{font-weight:900;letter-spacing:4px;color:#e49a00;font-size:19px}
+h1{font-size:clamp(34px,5vw,58px);margin:8px 0 0;letter-spacing:2px;font-weight:950}
+.status{background:#075d45;color:#fff;border:2px solid white;border-radius:30px;padding:13px 20px;font-weight:900;box-shadow:0 5px 14px #17345e22}
+.panel{background:rgba(255,255,255,.88);border:1px solid #b7d3fb;border-radius:26px;padding:24px;box-shadow:0 10px 30px #294d7c16}
+.hidden{display:none!important}
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.score-card{border-radius:20px;color:white;text-align:center;padding:18px 12px;box-shadow:0 8px 18px #17345e22}
+.score-card.a{background:linear-gradient(135deg,#328cff,#1458bf)}.score-card.b{background:linear-gradient(135deg,#22bf8a,#087c58)}.score-card.c{background:linear-gradient(135deg,#9a62ed,#6932bd)}
+.score-card strong{display:block;font-size:18px;letter-spacing:1px}.score{font-size:56px;font-weight:900;line-height:1.2;margin:8px 0}.unit{font-size:12px;opacity:.8;letter-spacing:1px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.small-label{font-size:13px;color:#55739b}.number{font-size:56px;color:#e6a000;font-weight:900}
+.pill{border-radius:30px;background:#e0efff;padding:9px 14px;font-weight:900;font-size:13px}
+.winner-box{background:linear-gradient(110deg,#e7f4ff,#f2eaff);border:1px solid #c5dafb;border-radius:18px;text-align:center;padding:24px;margin:18px 0}
+.winner-box .caption{font-size:13px;color:#59769a}.winner-box h2{font-size:clamp(44px,7vw,76px);font-weight:950;margin:14px 0;line-height:1.05}.progress-track{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;margin:20px 0 2px}.progress-step{height:13px;border-radius:5px;background:#dce7f5;box-shadow:inset 0 1px 2px #17345e18}.progress-step.done{background:linear-gradient(90deg,#f5b400,#ff8b27);box-shadow:0 2px 6px #f2a90055}.progress-step.current{outline:2px solid #18345d;outline-offset:2px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.utility-controls{margin-top:18px;padding-top:12px;border-top:1px solid #dce7f5;gap:7px}.utility-controls button{font-size:11px;padding:8px 11px;border-radius:9px;box-shadow:none}.utility-controls .pill{font-size:10px;padding:6px 9px}.utility-controls input{width:90px!important}
+button{border:0;border-radius:13px;padding:14px 18px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 10px #18345e18}
+button:disabled{opacity:.45;cursor:not-allowed}
+.good{background:#20a879;color:white}.bad{background:#e66b7b;color:white}.next{background:#ffca32;color:#392800}.secondary{background:#536f96;color:white}.reset{background:#f0f4fa;color:#405a7d;border:1px solid #c9d8ec}
+.note{background:#edf5ff;border:1px solid #c9defa;padding:13px;border-radius:13px;font-size:13px;line-height:1.5;margin-top:14px}
+input{font:inherit;border:1px solid #b7cce8;border-radius:12px;padding:14px 16px;width:100%;max-width:360px;color:var(--ink)}
+.center{text-align:center}
+.participant{max-width:1000px;margin:0 auto;text-align:center}
+.team-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
+.team-btn{height:130px;font-size:30px;color:#fff;border-radius:20px}
+.team-btn.a{background:#216bd0}.team-btn.b{background:#13865e}.team-btn.c{background:#7541c5}
+.buzz{width:min(360px,75vw);height:min(360px,75vw);border-radius:50%;background:linear-gradient(145deg,#ffeaa0,#f4bf83);color:#fff;font-size:clamp(38px,7vw,68px);font-weight:950;border:0;box-shadow:0 14px 0 #c9ad91,0 20px 35px #6d5a4528;margin:24px auto}
+.buzz:disabled{opacity:.55;filter:grayscale(.25)}
+.reset-small{font-size:12px;padding:7px 12px;border-radius:9px;box-shadow:none;margin-top:8px}
+footer{text-align:center;color:#617c9f;margin-top:20px;font-size:13px}
+@media(max-width:650px){.wrap{padding:16px 12px}.panel{padding:17px}.score-grid{gap:7px}.score-card{padding:13px 5px}.score{font-size:40px}.team-choices{gap:8px}.team-btn{height:95px;font-size:21px;padding:8px}.number{font-size:44px}.winner-box{padding:18px 12px}.progress-track{gap:3px}.progress-step{height:10px;border-radius:3px}.utility-controls{margin-top:14px}.utility-controls input{width:72px!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><div class="eyebrow">TEAM COMPETITION</div><h1>QUIZ BATTLE</h1></div>
+ <div id="connection" class="status">MENGHUBUNGKAN FIREBASE…</div>
+</header>
+
+<main id="hostView" class="hidden">
+ <section class="score-grid">
+  <div class="score-card a"><strong>TIM A</strong><div id="scoreA" class="score">0</div><div class="unit">POIN</div></div>
+  <div class="score-card b"><strong>TIM B</strong><div id="scoreB" class="score">0</div><div class="unit">POIN</div></div>
+  <div class="score-card c"><strong>TIM C</strong><div id="scoreC" class="score">0</div><div class="unit">POIN</div></div>
+ </section>
+ <section class="panel">
+  <div class="meta">
+   <div><div class="small-label">NOMOR PERTANYAAN</div><div><span id="roundNo" class="number">00</span><span class="small-label"> / 20</span></div></div>
+   <span id="hostStatus" class="pill">MENUNGGU HOST</span>
+  </div>
+  <div class="winner-box">
+   <div class="caption">TIM YANG MENEKAN BUZZER</div>
+   <h2 id="winner">BELUM ADA</h2>
+   <span id="buzzStatus" class="pill">MENUNGGU BUZZER</span>
+   <div id="questionProgress" class="progress-track" aria-label="Progres pertanyaan"></div>
+  </div>
+  <div class="controls">
+   <button id="correctBtn" class="good" disabled>✓ BENAR (+100)</button>
+   <button id="wrongBtn" class="bad" disabled>✕ SALAH (-50)</button>
+   <button id="nextBtn" class="next">PERTANYAAN BERIKUTNYA →</button>
+  </div>
+  <div class="controls utility-controls">
+   <button id="soundBtn" class="secondary">SOUND: ON</button>
+   <label class="pill">VOLUME <input id="volume" type="range" min="0" max="100" value="70" style="vertical-align:middle;padding:0"></label>
+   <button id="resetGameBtn" class="secondary">RESET PERMAINAN</button>
+  </div>
+  <div class="note">Bacakan soal secara langsung. Tim dapat menekan BUZZ kapan saja. Setelah dinilai SALAH, tim tersebut tidak dapat mencoba lagi pada soal yang sama. Tim lain tetap boleh menekan.</div>
+  <div class="note"><b>Kode ruang:</b> <span id="roomLabel"></span> · <b>Link peserta:</b> <span id="participantLink"></span></div>
+ </section>
+</main>
+
+<main id="participantView" class="hidden">
+ <section class="panel participant">
+  <div class="eyebrow">PANEL PESERTA</div>
+  <h2 style="font-size:clamp(30px,5vw,48px);margin:12px 0">PILIH TIM</h2>
+  <p style="color:#6682a5;line-height:1.5">Setiap HP hanya dapat mengambil satu tim. Tim yang sudah dipilih perangkat lain tidak dapat dipilih lagi.</p>
+  <input id="roomInput" value="GAME01" aria-label="Kode ruang" style="max-width:100%;margin:12px 0 6px">
+  <div class="team-choices" id="teamChoices">
+   <button class="team-btn a" data-team="A">TIM A</button>
+   <button class="team-btn b" data-team="B">TIM B</button>
+   <button class="team-btn c" data-team="C">TIM C</button>
+  </div>
+  <div id="teamMessage" class="note">Pilih tim untuk mengunci perangkat ini ke satu tim.</div>
+  <button id="resetSelection" class="reset reset-small">RESET</button>
+  <div id="buzzArea" class="hidden">
+   <div class="eyebrow" style="margin-top:24px">QUIZ BATTLE</div>
+   <h2 id="chosenTeam" style="font-size:42px;margin:10px 0">TIM A</h2>
+   <div id="participantRound" class="pill">MENUNGGU SOAL</div>
+   <button id="buzzBtn" class="buzz" disabled>BUZZ!</button>
+   <div id="participantStatus" class="note">BUZZER SIAP — TEKAN SAAT TAHU JAWABAN</div>
+  </div>
+ </section>
+</main>
+<footer>Quiz Battle V1 · Gunakan satu HP untuk satu tim.</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+ apiKey:"AIzaSyASnMKUfqwQNtgUkcwQpI9oqmlpcfcJ25k",
+ authDomain:"zoom-and-guess-678ae.firebaseapp.com",
+ databaseURL:"https://zoom-and-guess-678ae-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"zoom-and-guess-678ae",
+ storageBucket:"zoom-and-guess-678ae.firebasestorage.app",
+ messagingSenderId:"721979248207",
+ appId:"1:721979248207:web:213b38f1747ad63de9643a"
+};
+const params=new URLSearchParams(location.search);
+const mode=(params.get("mode")||"host").toLowerCase();
+let room=(params.get("room")||"GAME01").toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,16);
+let db, stateRef, teamsRef, localTeam=null, soundOn=true, audioCtx=null;
+const $=id=>document.getElementById(id);
+const defaultState={round:0,winner:"",locked:false,judged:false,wrongTeams:{A:false,B:false,C:false},scores:{A:0,B:0,C:0},claimed:{A:false,B:false,C:false}};
+function beep(freq=660,duration=.12){
+ if(!soundOn)return;
+ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.frequency.value=freq;gain.gain.value=(Number($("volume")?.value||70)/100)*.12;
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start();gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);osc.stop(audioCtx.currentTime+duration);
+ }catch(e){}
+}
+function setConnected(ok){$("connection").textContent=ok?"FIREBASE TERHUBUNG":"FIREBASE BELUM TERHUBUNG";$("connection").style.background=ok?"#075d45":"#b83245";}
+function render(s){
+ s=s||defaultState;
+ ["A","B","C"].forEach(t=>$("score"+t).textContent=Number(s.scores?.[t]||0));
+ $("roundNo").textContent=String(s.round||0).padStart(2,"0");
+ const progress=$("questionProgress");if(progress){progress.innerHTML="";for(let i=1;i<=20;i++){const step=document.createElement("span");step.className="progress-step"+(i<=(s.round||0)?" done":"")+(i===(s.round||0)?" current":"");step.title="Pertanyaan "+i;progress.appendChild(step);}}
+ $("winner").textContent=s.winner||"BELUM ADA";
+ $("hostStatus").textContent=s.judged?"SOAL DINILAI":(s.locked?"BUZZER MASUK":"MENUNGGU HOST");
+ $("buzzStatus").textContent=s.locked?"BUZZER TERKUNCI":"MENUNGGU BUZZER";
+ $("correctBtn").disabled=!s.locked||s.judged;
+ $("wrongBtn").disabled=!s.locked||s.judged;
+ $("nextBtn").disabled=(s.round||0)>=20;
+ if(mode==="join"){
+  $("participantRound").textContent="SOAL "+String(s.round||0).padStart(2,"0")+" / 20";
+  const active=!!localTeam;
+  $("buzzBtn").disabled=!active||!s.round||s.locked||s.judged||!!s.wrongTeams?.[localTeam];
+  $("participantStatus").textContent=s.judged?"PENILAIAN SELESAI":s.locked?(s.winner===localTeam?"BUZZER TIM ANDA DITERIMA":"TIM "+s.winner+" SUDAH MENEKAN BUZZER"):(!s.round?"MENUNGGU HOST MEMULAI":"BUZZER SIAP — TEKAN SAAT TAHU JAWABAN");
+ }
+}
+async function init(){
+ try{
+  firebase.initializeApp(firebaseConfig);db=firebase.database();
+  stateRef=db.ref("rooms/"+room+"/quiz_battle/state");
+  teamsRef=db.ref("rooms/"+room+"/quiz_battle/teams");
+  const snap=await stateRef.once("value");
+  if(!snap.exists())await stateRef.set(defaultState);
+  stateRef.on("value",s=>render(s.val()||defaultState),e=>setConnected(false));
+  teamsRef.on("value",s=>{const claims=s.val()||{};["A","B","C"].forEach(t=>{const b=document.querySelector('[data-team="'+t+'"]');if(b)b.disabled=!!claims[t]&&claims[t]!==getDeviceId()&&localTeam!==t;});});
+  setConnected(true);
+ }catch(e){setConnected(false);console.error(e);alert("Firebase belum dapat diakses. Periksa koneksi internet dan Rules Realtime Database.");}
+}
+function getDeviceId(){let id=localStorage.getItem("qb_device_id");if(!id){id="dev_"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("qb_device_id",id);}return id;}
+function getState(){return stateRef.once("value").then(s=>s.val()||defaultState);}
+async function patch(p){await stateRef.update(p);}
+function hostSetup(){
+ $("hostView").classList.remove("hidden");$("roomLabel").textContent=room;
+ const url=new URL(location.href);url.searchParams.set("mode","join");url.searchParams.set("room",room);$("participantLink").textContent=url.href;
+ $("correctBtn").onclick=async()=>{const s=await getState();if(!s.locked||s.judged)return;const t=s.winner;await patch({["scores/"+t]:Number(s.scores?.[t]||0)+100,judged:true});beep(880,.22);};
+ $("wrongBtn").onclick=async()=>{const s=await getState();if(!s.locked||s.judged)return;const t=s.winner;await patch({["scores/"+t]:Number(s.scores?.[t]||0)-50,["wrongTeams/"+t]:true,locked:false,winner:"",judged:false});beep(220,.25);};
+ $("nextBtn").onclick=async()=>{const s=await getState();if((s.round||0)>=20)return;await stateRef.set({...s,round:(s.round||0)+1,winner:"",locked:false,judged:false,wrongTeams:{A:false,B:false,C:false}});beep(520,.1);};
+ $("resetGameBtn").onclick=async()=>{if(confirm("Reset seluruh permainan dan skor?")){await stateRef.set(defaultState);await teamsRef.remove();}};
+ $("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent="SOUND: "+(soundOn?"ON":"OFF");};
+}
+function participantSetup(){
+ $("participantView").classList.remove("hidden");$("roomInput").value=room;
+ const saved=localStorage.getItem("qb_team_"+room);
+ if(saved){localTeam=saved;showChosenTeam();}
+ document.querySelectorAll("[data-team]").forEach(btn=>btn.onclick=async()=>{
+  if(localTeam)return;
+  const t=btn.dataset.team,device=getDeviceId();
+  const result=await db.ref("rooms/"+room+"/quiz_battle/teams/"+t).transaction(current=>current===null?device:current);
+  if(result.committed){localTeam=t;localStorage.setItem("qb_team_"+room,t);showChosenTeam();}
+  else $("teamMessage").textContent="Tim "+t+" sudah dipilih perangkat lain.";
+ });
+ $("resetSelection").onclick=async()=>{
+  if(!localTeam){$("teamMessage").textContent="Belum ada tim yang dipilih.";return;}
+  if(!confirm("Lepaskan pilihan tim pada HP ini? Lakukan hanya jika salah memilih sebelum permainan dimulai."))return;
+  const t=localTeam,device=getDeviceId();
+  await db.ref("rooms/"+room+"/quiz_battle/teams/"+t).transaction(current=>current===device?null:current);
+  localStorage.removeItem("qb_team_"+room);localTeam=null;$("buzzArea").classList.add("hidden");$("teamChoices").classList.remove("hidden");$("teamMessage").textContent="Silakan pilih tim kembali.";
+ };
+ $("buzzBtn").onclick=async()=>{
+  if(!localTeam)return;
+  const s=await getState();if(!s.round||s.locked||s.judged||s.wrongTeams?.[localTeam])return;
+  const result=await stateRef.transaction(current=>{
+   if(!current||!current.round||current.locked||current.judged||current.wrongTeams?.[localTeam])return;
+   current.locked=true;current.winner=localTeam;return current;
+  });
+  if(result.committed){beep(950,.2);$("participantStatus").textContent="BUZZER DITERIMA!";}
+ };
+}
+function showChosenTeam(){
+ $("teamChoices").classList.add("hidden");$("buzzArea").classList.remove("hidden");
+ $("chosenTeam").textContent="TIM "+localTeam;$("teamMessage").textContent="Perangkat ini terkunci untuk Tim "+localTeam+".";
+}
+if(mode==="join"){participantSetup();}else{hostSetup();}
+init();
+</script>
+</body>
+</html>
